@@ -1,0 +1,15 @@
+node_modules
+.next
+out
+.git
+.env
+.env.local
+*.tsbuildinfo
+next-env.d.ts
+storage
+data/db.json
+sample-files
+laporan/screenshots
+scripts/test-results.json
+.cloud-attachments
+.freebuff

@@ -1,0 +1,23 @@
+# EduBucket — systemd service untuk VPS/cloud server
+# Pasang di /etc/systemd/system/edubucket.service lalu:
+#   systemctl daemon-reload && systemctl enable --now edubucket
+[Unit]
+Description=EduBucket - Cloud Bucket Storage Pendidikan (Next.js)
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/var/www/bucket-storage
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=HOSTNAME=0.0.0.0
+Environment=STORAGE_DIR=/var/www/bucket-storage/storage
+Environment=DATA_DIR=/var/www/bucket-storage/data
+Environment=NODE_OPTIONS=--max-old-space-size=512
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 0.0.0.0 -p 3000
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

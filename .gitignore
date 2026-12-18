@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+.env
+.env.local
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+storage/
+data/db.json
+sample-files/
+laporan/screenshots/*.png
+scripts/test-results.json
