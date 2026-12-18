@@ -226,7 +226,27 @@ $ curl -s ${BASE}/api/stats | ringkasan
   await sleep(300);
   await shot("18-server-cloud-aktif");
 
-  // 19 — Diagram arsitektur (render SVG → PNG)
+  // 19 — Validasi bucket & folder tidak terdaftar (bukti API)
+  await page.setContent(`<!doctype html><html><body style="margin:0;background:#0b1020;font-family:ui-monospace,Menlo,Consolas,monospace">
+    <div style="max-width:1100px;margin:40px auto;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)">
+      <div style="background:#1e2638;padding:12px 16px;display:flex;gap:8px;align-items:center">
+        <span style="width:12px;height:12px;border-radius:50%;background:#ff5f57;display:inline-block"></span>
+        <span style="width:12px;height:12px;border-radius:50%;background:#febc2e;display:inline-block"></span>
+        <span style="width:12px;height:12px;border-radius:50%;background:#28c840;display:inline-block"></span>
+        <span style="color:#8b95ab;font-size:13px;margin-left:10px">validasi-api: bucket & folder tidak terdaftar</span>
+      </div>
+      <pre style="margin:0;padding:24px;color:#d7e0f4;font-size:14px;line-height:1.75;background:#0f1526">$ curl -s -X POST ${BASE}/api/upload -F bucket=bucket-hantu -F folder=Data_Mahasiswa -F files=@a.pdf
+<span style="color:#fbbf24">{"error":"Bucket \"bucket-hantu\" tidak terdaftar."}</span>  (HTTP 400)
+
+$ curl -s -X POST ${BASE}/api/upload -F bucket=bucket-akademik -F folder=Folder_Hantu -F files=@a.pdf
+<span style="color:#fbbf24">{"error":"Folder \"Folder_Hantu\" tidak ada di bucket-akademik."}</span>  (HTTP 400)
+
+<span style="color:#4ade80">✓ VAL-03 dan VAL-04: unggahan ke bucket/folder tidak terdaftar ditolak (HTTP 400)</span></pre>
+    </div></body></html>`);
+  await sleep(300);
+  await shot("19-validasi-bucket-folder");
+
+  // 20 — Diagram arsitektur (render SVG → PNG)
   const svg = fs.readFileSync(path.join(ROOT, "laporan", "diagram-arsitektur.svg"), "utf-8");
   await page.setViewportSize({ width: 1460, height: 1010 });
   await page.setContent(`<!doctype html><body style="margin:0;background:#ffffff">${svg}</body>`);

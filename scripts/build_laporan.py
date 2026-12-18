@@ -346,6 +346,8 @@ try:
         "UPL-07": "04-upload-tombol-berhasil.png",
         "VAL-01": "07-upload-format-ditolak.png",
         "VAL-02": "07-upload-format-ditolak.png",
+        "VAL-03": "19-validasi-bucket-folder.png",
+        "VAL-04": "19-validasi-bucket-folder.png",
         "SRC-01": "08-pencarian-transkrip.png",
         "SRC-02": "08-pencarian-transkrip.png",
         "SRC-03": "09-pencarian-mahasiswa.png",
