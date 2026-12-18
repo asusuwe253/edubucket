@@ -53,18 +53,18 @@ def image(fname, caption, width=None, folder=None):
     if os.path.exists(path):
         B.append(("image", dict(path=path, caption=caption, width=width)))
     else:
-        p(f"[Screenshot {fname} belum tersedia]", italic=True, size=9, color="#64748b")
+        p(f"[Screenshot {fname} belum tersedia]", italic=True, size=9, )
 def page_break(): B.append(("pagebreak",))
 
 # ============================================================
 #  KONTEN LAPORAN
 # ============================================================
 # ---------- SAMPUL ----------
-p("LAPORAN DOKUMENTASI HASIL PRAKTIKUM", bold=True, size=13, center=True, color="#64748b")
+p("LAPORAN DOKUMENTASI HASIL PRAKTIKUM", bold=True, size=13, center=True, )
 p("")
 p("PEMBANGUNAN APLIKASI BUCKET STORAGE BERBASIS CLOUD UNTUK INSTITUSI PENDIDIKAN",
-  bold=True, size=20, center=True, color="#312e81")
-p("EduBucket — Cloud Storage Kampus", size=12, center=True, color="#64748b")
+  bold=True, size=20, center=True, )
+p("EduBucket — Cloud Storage Kampus", size=12, center=True, )
 p("")
 table(["Identitas", "Keterangan"], [
     ["Nama Mahasiswa", "[Isi Nama Anda]"],
@@ -84,7 +84,7 @@ p("Ringkasan: aplikasi penyimpanan berbasis cloud dengan 7 bucket dan 28 folder,
   "React 19.3.1, Tailwind CSS 4.3.5, dan Bun 1.4.5. Aplikasi di-deploy ke cloud (Railway) dengan backend "
   "Supabase Storage dan diakses publik pada https://adjisaputro-edubucket.up.railway.app. Konfigurasi "
   "Docker, Nginx, systemd, Supabase/PostgreSQL 18, dan Railway disertakan untuk deployment produksi.",
-  size=9.5, color="#64748b")
+  size=9.5, )
 page_break()
 
 # ---------- BAB 1 ----------
@@ -153,7 +153,7 @@ table(["Komponen", "Berkas Utama", "Peran"], [
 h("2.4 Penjelasan Implementasi Setiap Komponen", 2)
 
 def komponen(judul, teks):
-    p(judul, bold=True, size=10.5, color="#312e81")
+    p(judul, bold=True, size=10.5, )
     p(teks, size=10)
 
 komponen("a. Layout dan Chrome Aplikasi (src/app/layout.tsx, src/components/AppChrome.tsx)",
@@ -249,7 +249,7 @@ bullets([
     "Hasil unggahan ditampilkan per file (berhasil/gagal beserta alasan), toast notifikasi, dan tabel file diperbarui otomatis.",
     "Pengujian mengunggah 4 file per bucket (28 file) — melebihi minimum 3 — seluruhnya terverifikasi berada pada folder yang sesuai.",
 ])
-p("Cuplikan validasi unggahan (src/lib/storage.ts):", size=9.5, color="#64748b")
+p("Cuplikan validasi unggahan (src/lib/storage.ts):", size=9.5, )
 code('const ext = extOf(name);\n'
      'if (!ALLOWED_EXTS.includes(ext))  // pdf, docx, xlsx, jpg, jpeg\n'
      '  return { name, ok: false, error: `Format .${ext} ditolak...` };\n'
@@ -265,7 +265,7 @@ bullets([
     "Kepastian hasil sesuai kata kunci: setiap hasil diuji mengandung kata kunci pada nama/folder/bucket; kata kunci yang tidak ada mengembalikan 0 hasil.",
     "Tambahan: filter bucket, folder, format; urutan relevansi/terbaru/nama/ukuran; highlight kata kunci pada nama file; waktu proses pencarian (ms) ditampilkan.",
 ])
-p("Cuplikan inti pencarian (src/lib/storage.ts):", size=9.5, color="#64748b")
+p("Cuplikan inti pencarian (src/lib/storage.ts):", size=9.5, )
 code('const tokens = q.toLowerCase().split(/\\s+/).filter(Boolean);\n'
      'const hay = `${f.name} ${f.folder} ${f.bucket}`.toLowerCase();\n'
      'return tokens.every((t) => hay.includes(t));\n'
@@ -310,7 +310,7 @@ code('storage/                          <- object storage (mode lokal)\n'
      'data/db.json                      <- metadata: files[] & activity[]\n'
      'deploy/supabase-schema.sql        <- skema setara PostgreSQL 18/Supabase')
 p("Mode produksi Supabase memakai object path edu-<bucket>/<folder>/<uuid>.<ext> — identik dengan struktur lokal "
-  "sehingga perpindahan backend tidak mengubah perilaku aplikasi.", size=9.5, color="#64748b")
+  "sehingga perpindahan backend tidak mengubah perilaku aplikasi.", size=9.5, )
 page_break()
 
 # ---------- BAB 4 ----------
@@ -333,7 +333,7 @@ try:
           [[t["id"], t["kategori"], t["skenario"], t["ekspektasi"], t["hasil"], t["status"]] for t in rep["tests"]],
           widths=[0.08, 0.11, 0.25, 0.22, 0.25, 0.09], font=7.2)
 except FileNotFoundError:
-    p("[test-results.json belum ada — jalankan bun run test:api]", italic=True, color="#64748b")
+    p("[test-results.json belum ada — jalankan bun run test:api]", italic=True, )
 
 h("4.3 Bukti Screenshot Setiap Tahapan", 2)
 
@@ -406,7 +406,7 @@ numbers([
 ])
 p("Alasan konfigurasi ini benar untuk Railway: (1) web dan API satu proses sehingga satu service cukup; (2) Dockerfile "
   "memakai output standalone sehingga ukuran runtime kecil; (3) PORT mengikuti variabel lingkungan Railway; "
-  "(4) healthcheck tersedia di /api/health; (5) volume atau Supabase menjaga data persisten.", size=9.5, color="#64748b")
+  "(4) healthcheck tersedia di /api/health; (5) volume atau Supabase menjaga data persisten.", size=9.5, )
 
 h("5.4 Opsi Deployment Lain", 2)
 bullets([
@@ -453,7 +453,7 @@ for fname, title in [
     h(title, 2)
     fpath = os.path.join(ROOT, fname)
     if not os.path.exists(fpath):
-        p(f"[Berkas {fname} tidak tersedia di repository.]", italic=True, size=8.5, color="#64748b")
+        p(f"[Berkas {fname} tidak tersedia di repository.]", italic=True, size=8.5, )
         continue
     with open(fpath) as f:
         code(f.read().rstrip(), size=7.5)
@@ -462,7 +462,7 @@ h("A.7 Skema PostgreSQL 18 / Supabase (cuplikan — lengkap di deploy/supabase-s
 with open(os.path.join(ROOT, "deploy", "supabase-schema.sql")) as f:
     lines = f.read().splitlines()
 code("\n".join(lines[:46]), size=7.5)
-p("... (lanjutan: seed 7 bucket & 28 folder, RLS, storage.buckets, kebijakan object)", italic=True, size=8.5, color="#64748b")
+p("... (lanjutan: seed 7 bucket & 28 folder, RLS, storage.buckets, kebijakan object)", italic=True, size=8.5, )
 
 h("LAMPIRAN B — DAFTAR FILE TERSIMPAN SAAT LAPORAN DISUSUN", 1)
 try:
@@ -475,7 +475,7 @@ try:
     table(["Bucket", "Folder", "Nama File", "Format", "Ukuran"], rows,
           widths=[0.22, 0.24, 0.36, 0.09, 0.09], font=7.5)
 except FileNotFoundError:
-    p("[data/db.json belum tersedia]", italic=True, color="#64748b")
+    p("[data/db.json belum tersedia]", italic=True, )
 
 h("LAMPIRAN C — CARA MENJALANKAN ULANG", 1)
 code("bun install                        # pasang dependensi (Bun 1.4.5)\n"
@@ -500,8 +500,8 @@ def render_docx():
         sec.left_margin = Cm(2.2); sec.right_margin = Cm(2.2)
     usable = 21 - 4.4  # cm
 
-    INDIGO = RGBColor(0x31, 0x2E, 0x81)
-    GRAY = RGBColor(0x64, 0x74, 0x8B)
+    INDIGO = RGBColor(0x00, 0x00, 0x00)
+    GRAY = RGBColor(0x00, 0x00, 0x00)
     us = {"h1": 15, "h2": 12.5, "h3": 11}
 
     def d_para(text, bold=False, italic=False, size=10.5, center=False, color=None):
@@ -525,7 +525,7 @@ def render_docx():
 
     def d_table(headers, rows, widths, font=8.5):
         t = doc.add_table(rows=1, cols=len(headers))
-        t.style = "Light Grid Accent 1"
+        t.style = "Table Grid"
         t.alignment = WD_TABLE_ALIGNMENT.CENTER
         for i, hd in enumerate(headers):
             c = t.rows[0].cells[i]; c.text = hd
@@ -616,8 +616,8 @@ def register_fonts():
 
 def render_pdf():
     regular, bold, italic, mono = register_fonts()
-    INDIGO = colors.HexColor("#312E81")
-    GRAY = colors.HexColor("#64748B")
+    INDIGO = colors.HexColor("#000000")
+    GRAY = colors.HexColor("#000000")
     PAGE_W, PAGE_H = A4
     LM = RM = 1.9 * cm
     usable = PAGE_W - LM - RM
@@ -665,7 +665,7 @@ def render_pdf():
         elif kind == "code":
             size = blk[2] * 0.92
             cs = ParagraphStyle(f"code{size}", fontName=mono, fontSize=size, leading=size * 1.35,
-                                textColor=colors.HexColor("#1e293b"), backColor=colors.HexColor("#F1F5F9"),
+                                textColor=colors.HexColor("#000000"), backColor=colors.HexColor("#F1F5F9"),
                                 borderPadding=(4, 4, 4, 4), spaceAfter=6, leftIndent=2, rightIndent=2)
             story.append(Preformatted(blk[1], cs))
             story.append(Spacer(1, 4))
@@ -683,7 +683,7 @@ def render_pdf():
                 widths = [usable / len(d["headers"])] * len(d["headers"])
             t = RLTable(data, colWidths=widths, repeatRows=1)
             t.setStyle(RLTableStyle([
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#312E81")),
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#000000")),
                 ("VALIGN", (0, 0), (-1, -1), "TOP"),
                 ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#CBD5E1")),
                 ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F8FAFC")]),
