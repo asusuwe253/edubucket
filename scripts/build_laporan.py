@@ -110,9 +110,10 @@ table(["Komponen", "Versi Diminta", "Realisasi", "Keterangan"], [
     ["React", "19.3.1", "React 19.3.1 (sesuai)", "Server & Client Components"],
     ["Tailwind CSS", "4.3.5", "Tailwind CSS 4.3.5 (sesuai)", "Styling antarmuka"],
     ["NestJS", "12.6.3", "Tidak digunakan", "Arsitektur Next.js fullstack (kesepakatan praktikum)"],
-    ["PostgreSQL", "18", "Skema SQL disertakan", "deploy/supabase-schema.sql; mode lokal memakai metadata JSON atomik"],
-    ["Supabase", "—", "Adapter + skema tersedia", "Storage engine lokal kompatibel Supabase Storage; mode produksi STORAGE_BACKEND=supabase"],
-    ["Pengujian", "—", "Bun runner + Playwright", "25 skenario API + uji UI Chromium dengan screenshot"],
+    ["PostgreSQL", "18", "Skema SQL tersedia", "deploy/supabase-schema.sql; metadata aplikasi disimpan JSON atomik di volume Railway"],
+    ["Supabase", "—", "Supabase Storage aktif (produksi)", "STORAGE_BACKEND=supabase; 86 file tersimpan di 7 bucket edu-bucket-*; auto-create bucket bila belum ada"],
+    ["Railway", "—", "Deployed (produksi)", "https://adjisaputro-edubucket.up.railway.app — satu service web + API, volume /app/storage dan /app/data"],
+    ["Pengujian", "—", "Bun runner + Playwright", "25 skenario API (25/25 PASS) + uji UI Chromium dengan screenshot"],
     ["Laporan", "—", "python-docx + ReportLab + Pillow", "Laporan DOCX dan PDF dari satu sumber konten"],
 ], widths=[0.24, 0.13, 0.22, 0.41], font=8)
 page_break()
