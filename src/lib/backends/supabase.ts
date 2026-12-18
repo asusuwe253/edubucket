@@ -17,14 +17,40 @@ const headers = () => ({
   apikey: KEY,
 });
 
+async function ensureBucket(bucket: string): Promise<boolean> {
+  const id = `${PREFIX}-${bucket}`;
+  const res = await fetch(`${URL}/storage/v1/bucket`, {
+    method: "POST",
+    headers: { ...headers(), "Content-Type": "application/json" },
+    body: JSON.stringify({ id, name: id, public: false }),
+  });
+  if (res.ok) return true;
+  const text = await res.text();
+  if (/already exists|Duplicate/i.test(text)) return true;
+  throw new Error(
+    `Bucket Supabase "${id}" belum ada dan gagal dibuat otomatis (${res.status}). Pastikan SUPABASE_SERVICE_ROLE_KEY benar, atau buat bucket lewat deploy/supabase-schema.sql. ${text}`
+  );
+}
+
 export const supabaseBackend = {
   async put(bucket: string, folder: string, storedName: string, data: Buffer, mime: string) {
-    const res = await fetch(objectUrl(bucket, folder, storedName), {
-      method: "POST",
-      headers: { ...headers(), "Content-Type": mime, "x-upsert": "true" },
-      body: new Uint8Array(data),
-    });
-    if (!res.ok) throw new Error(`Supabase put gagal: ${res.status} ${await res.text()}`);
+    const send = () =>
+      fetch(objectUrl(bucket, folder, storedName), {
+        method: "POST",
+        headers: { ...headers(), "Content-Type": mime, "x-upsert": "true" },
+        body: new Uint8Array(data),
+      });
+    let res = await send();
+    if (!res.ok) {
+      const text = await res.text();
+      // Bucket Supabase belum dibuat: buat otomatis lalu coba lagi sekali.
+      if (/bucket not found|NoSuchBucket/i.test(text) && (await ensureBucket(bucket))) {
+        res = await send();
+        if (res.ok) return;
+        throw new Error(`Supabase put gagal: ${res.status} ${await res.text()}`);
+      }
+      throw new Error(`Supabase put gagal: ${res.status} ${text}`);
+    }
   },
 
   async get(bucket: string, folder: string, storedName: string): Promise<Buffer> {
