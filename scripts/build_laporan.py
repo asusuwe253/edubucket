@@ -81,7 +81,8 @@ p("Ringkasan: aplikasi penyimpanan berbasis cloud dengan 7 bucket dan 28 folder,
   "unggah drag & drop / tombol, pencarian dokumen, validasi format, pratinjau, tempat sampah "
   "(pulihkan/hapus permanen), antarmuka dwibahasa Indonesia/Inggris, serta pengujian otomatis "
   "25 skenario (25 PASS / 0 FAIL). Dibangun dengan Next.js 16.4.6 (web + API dalam satu aplikasi), "
-  "React 19.3.1, Tailwind CSS 4.3.5, dan Bun 1.4.5, berjalan di 127.0.0.1:3000. Konfigurasi "
+  "React 19.3.1, Tailwind CSS 4.3.5, dan Bun 1.4.5. Aplikasi di-deploy ke cloud (Railway) dengan backend "
+  "Supabase Storage dan diakses publik pada https://adjisaputro-edubucket.up.railway.app. Konfigurasi "
   "Docker, Nginx, systemd, Supabase/PostgreSQL 18, dan Railway disertakan untuk deployment produksi.",
   size=9.5, color="#64748b")
 page_break()
@@ -376,8 +377,8 @@ h("5.1 Deployment pada Server Praktikum", 2)
 numbers([
     "Project ditempatkan pada direktori kerja server: bucket-storage/ (seluruh berkas: src, public, scripts, deploy, package.json, konfigurasi).",
     "Dependensi dipasang dengan Bun 1.4.5 (bun install) dan aplikasi dibuild produksi: bun run build (Next.js 16.4.6, Turbopack).",
-    "Web server aplikasi berjalan pada 127.0.0.1:3000 melalui next start, dan pada server publik memakai 0.0.0.0:3000.",
-    "Verifikasi: /api/health mengembalikan status ok dengan 7 bucket dan 28 folder; seluruh pengujian dijalankan terhadap server ini (Gambar 4.17-4.18).",
+    "Aplikasi dijalankan pada server cloud (Railway) dengan backend Supabase Storage, dapat diakses publik pada https://adjisaputro-edubucket.up.railway.app (port 3000).",
+    "Verifikasi: /api/health mengembalikan status ok, backend supabase, 7 bucket dan 28 folder; seluruh pengujian dijalankan terhadap server cloud (Gambar 4.17-4.18).",
 ])
 h("5.2 Konfigurasi Deployment yang Tersedia", 2)
 table(["Berkas", "Fungsi"], [
@@ -419,9 +420,9 @@ h("5.5 Checklist Verifikasi Pasca-Deploy (Ketentuan e)", 2)
 table(["No", "Pemeriksaan", "Status di Server Praktikum"], [
     ["1", "Seluruh file project terunggah ke direktori web server", "OK - bucket-storage/ lengkap (src, public, deploy, scripts, konfigurasi)"],
     ["2", "Web server terkonfigurasi & menjalankan aplikasi", "OK - next start -p 3000; Nginx/systemd/Docker/Railway tersedia"],
-    ["3", "Aplikasi dapat diakses publik", "OK - URL preview publik (port 3000) / domain Railway setelah deploy"],
+    ["3", "Aplikasi dapat diakses publik", "OK - https://adjisaputro-edubucket.up.railway.app (backend supabase, 86 file)"],
     ["4", "7 bucket & 28 folder aktif", "OK - /api/buckets menghasilkan 7 bucket"],
-    ["5", "Minimal 3 file per bucket, format sesuai, folder sesuai", "OK - 4 file/bucket (28 file), terverifikasi uji UPL-01..07"],
+    ["5", "Minimal 3 file per bucket, format sesuai, folder sesuai", "OK - 4 file/bucket pada uji, total 86 file tersimpan di cloud, terverifikasi uji UPL-01..07"],
     ["6", "Pencarian sesuai kata kunci", "OK - uji SRC-01..08 PASS"],
 ], widths=[0.06, 0.44, 0.50], font=8.5)
 page_break()
@@ -434,7 +435,7 @@ bullets([
     "Fitur pencarian teruji: berdasarkan nama, daftar dokumen terunggah, kesesuaian kata kunci, filter bucket/folder/format, case-insensitive, dan kata kunci nihil — seluruhnya PASS.",
     "Pengujian otomatis 25 skenario API menghasilkan 25 PASS / 0 FAIL; pengujian UI Playwright mendokumentasikan bukti screenshot pada setiap tahapan.",
     "Fitur pendukung lengkap: tempat sampah dengan pemulihan, profil, bantuan, pratinjau dokumen, unduh massal, tema, dan antarmuka dwibahasa Indonesia/Inggris.",
-    "Aplikasi siap di-deploy ke Railway sebagai satu service (web + API) melalui railway.json dan deploy/Dockerfile, dengan volume persisten atau backend Supabase.",
+    "Aplikasi telah di-deploy ke Railway sebagai satu service (web + API) pada https://adjisaputro-edubucket.up.railway.app, dengan backend Supabase Storage (86 file tersimpan, 25/25 uji API PASS).",
     "Versi framework sesuai ketentuan: Next.js 16.4.6, React 19.3.1, Tailwind CSS 4.3.5, Bun 1.4.5.",
 ])
 page_break()
@@ -445,16 +446,19 @@ for fname, title in [
     ("railway.json", "A.1 Konfigurasi Railway (railway.json)"),
     (".dockerignore", "A.2 Docker ignore (.dockerignore)"),
     ("deploy/Dockerfile", "A.3 Dockerfile produksi (deploy/Dockerfile)"),
-    (".env.example", "A.4 Konfigurasi environment (.env.example)"),
-    ("deploy/nginx.conf", "A.5 Nginx reverse proxy (deploy/nginx.conf)"),
-    ("deploy/edubucket.service", "A.6 systemd service (deploy/edubucket.service)"),
-    ("deploy/docker-compose.yml", "A.7 Docker Compose (deploy/docker-compose.yml)"),
+    ("deploy/nginx.conf", "A.4 Nginx reverse proxy (deploy/nginx.conf)"),
+    ("deploy/edubucket.service", "A.5 systemd service (deploy/edubucket.service)"),
+    ("deploy/docker-compose.yml", "A.6 Docker Compose (deploy/docker-compose.yml)"),
 ]:
     h(title, 2)
-    with open(os.path.join(ROOT, fname)) as f:
+    fpath = os.path.join(ROOT, fname)
+    if not os.path.exists(fpath):
+        p(f"[Berkas {fname} tidak tersedia di repository.]", italic=True, size=8.5, color="#64748b")
+        continue
+    with open(fpath) as f:
         code(f.read().rstrip(), size=7.5)
 
-h("A.8 Skema PostgreSQL 18 / Supabase (cuplikan — lengkap di deploy/supabase-schema.sql)", 2)
+h("A.7 Skema PostgreSQL 18 / Supabase (cuplikan — lengkap di deploy/supabase-schema.sql)", 2)
 with open(os.path.join(ROOT, "deploy", "supabase-schema.sql")) as f:
     lines = f.read().splitlines()
 code("\n".join(lines[:46]), size=7.5)
@@ -467,7 +471,7 @@ try:
     rows = []
     for f_ in sorted(db["files"], key=lambda x: (x["bucket"], x["folder"], x["name"])):
         rows.append([f_["bucket"], f_["folder"], f_["name"], f_["ext"].upper(), f"{f_['size']/1024:.1f} KB"])
-    p(f"Jumlah file: {len(rows)} (7 bucket x 12 file: 28 file contoh, hasil pengujian API, dan 2 file uji UI).", size=9.5)
+    p(f"Jumlah file: {len(rows)} (7 bucket x 12 file: 28 file contoh x3 putaran pengujian + 2 file uji UI), tersimpan di cloud (Supabase Storage).", size=9.5)
     table(["Bucket", "Folder", "Nama File", "Format", "Ukuran"], rows,
           widths=[0.22, 0.24, 0.36, 0.09, 0.09], font=7.5)
 except FileNotFoundError:

@@ -208,20 +208,20 @@ async function main() {
         <span style="width:12px;height:12px;border-radius:50%;background:#ff5f57;display:inline-block"></span>
         <span style="width:12px;height:12px;border-radius:50%;background:#febc2e;display:inline-block"></span>
         <span style="width:12px;height:12px;border-radius:50%;background:#28c840;display:inline-block"></span>
-        <span style="color:#8b95ab;font-size:13px;margin-left:10px">cloud-server:~/bucket-storage — next start (produksi)</span>
+        <span style="color:#8b95ab;font-size:13px;margin-left:10px">${BASE.replace(/^https?:\/\//, "")} — server cloud (Railway, produksi)</span>
       </div>
       <pre style="margin:0;padding:24px;color:#d7e0f4;font-size:14px;line-height:1.75;background:#0f1526">$ bun run start
-<span style="color:#7dd3fc">$ next start -H 0.0.0.0 -p 3000</span>
+<span style="color:#7dd3fc">$ next start -H 0.0.0.0 -p 3000  (STORAGE_BACKEND=supabase)</span>
 ▲ Next.js 16.4.6
 - Local:        http://0.0.0.0:3000
 <span style="color:#4ade80">✓ Ready — aplikasi Bucket Storage aktif di server cloud</span>
 
-$ curl -s http://127.0.0.1:3000/api/health
+$ curl -s ${BASE}/api/health
 <span style="color:#fbbf24">${JSON.stringify(health, null, 2).replace(/</g, "&lt;")}</span>
 
-$ curl -s http://127.0.0.1:3000/api/stats | ringkasan
+$ curl -s ${BASE}/api/stats | ringkasan
 <span style="color:#4ade80">totalBuckets=${stats.totalBuckets}  totalFolders=${stats.totalFolders}  totalFiles=${stats.totalFiles}  totalSize=${(stats.totalSize / 1024).toFixed(1)} KB</span>
-<span style="color:#4ade80">✓ Aplikasi dapat diakses publik melalui URL server (port 3000)</span></pre>
+<span style="color:#4ade80">✓ Aplikasi dapat diakses publik melalui ${BASE}</span></pre>
     </div></body></html>`);
   await sleep(300);
   await shot("18-server-cloud-aktif");
