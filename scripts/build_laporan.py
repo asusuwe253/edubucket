@@ -7,7 +7,7 @@ hasil pengujian, screenshot bukti setiap tahapan, dan panduan deployment
 termasuk Railway.
 Jalankan: bun run laporan   (setelah test:api dan screenshots)
 """
-import os, json, datetime
+import os, json, datetime, re
 
 from docx import Document
 from docx.shared import Pt, Inches, RGBColor, Cm
@@ -362,9 +362,9 @@ try:
     for t in rep["tests"]:
         hasil = t["hasil"]
         if t["id"] in SHOTMAP:
-            hasil = hasil + "  [Bukti: " + SHOTMAP[t["id"]] + "]"
+            hasil = hasil + "\n[IMG:" + SHOTMAP[t["id"]] + "]"
         rows.append([t["id"], t["kategori"], t["skenario"], t["ekspektasi"], hasil, t["status"]])
-    p("Kolom 'Hasil Aktual' memuat hasil pengujian; nama file bukti screenshot merujuk ke Gambar pada bagian 4.3.", size=8.5, )
+    p("Kolom 'Hasil Aktual' memuat hasil pengujian dan bukti screenshot terkait.", size=8.5, )
     table(["ID", "Kategori", "Skenario Uji", "Ekspektasi", "Hasil Aktual", "Status"], rows,
           widths=[0.07, 0.10, 0.22, 0.20, 0.32, 0.09], font=7.0)
 except FileNotFoundError:
@@ -569,9 +569,30 @@ def render_docx():
         for row in rows:
             cells = t.add_row().cells
             for i, v in enumerate(row):
-                cells[i].text = str(v)
-                for r in cells[i].paragraphs[0].runs:
-                    r.font.size = Pt(font)
+                cells[i].text = ""
+                for seg in re.split(r"(\[IMG:[^\]]+\])", str(v)):
+                    if not seg:
+                        continue
+                    m = re.match(r"\[IMG:([^\]]+)\]", seg)
+                    if m:
+                        imgpath = os.path.join(SHOT, m.group(1))
+                        if os.path.exists(imgpath):
+                            with PILImage.open(imgpath) as im:
+                                iw, ih = im.size
+                            wcm = 3.2
+                            hcm = wcm * ih / iw
+                            if hcm > 4.0:
+                                hcm = 4.0; wcm = hcm * iw / ih
+                            par = cells[i].add_paragraph()
+                            par.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                            par.add_run().add_picture(imgpath, width=Cm(wcm))
+                    else:
+                        for line in seg.split("\n"):
+                            if line.strip() == "":
+                                continue
+                            par = cells[i].add_paragraph()
+                            run = par.add_run(line)
+                            run.font.size = Pt(font)
         if widths:
             for i, w in enumerate(widths):
                 for row in t.rows:
@@ -709,9 +730,32 @@ def render_pdf():
             fs = d["font"] * 0.9
             cstyle = ParagraphStyle("c", parent=st["cell"], fontSize=fs, leading=fs * 1.25)
             hstyle = ParagraphStyle("ch", parent=st["cellh"], fontSize=fs, leading=fs * 1.25)
+            def cell_flowables(c):
+                flows = []
+                for seg in re.split(r"(\[IMG:[^\]]+\])", str(c)):
+                    if not seg:
+                        continue
+                    m = re.match(r"\[IMG:([^\]]+)\]", seg)
+                    if m:
+                        imgpath = os.path.join(SHOT, m.group(1))
+                        if os.path.exists(imgpath):
+                            with PILImage.open(imgpath) as im:
+                                iw, ih = im.size
+                            wpt = usable * 0.16
+                            hpt = wpt * ih / iw
+                            if hpt > 90:
+                                hpt = 90; wpt = hpt * iw / ih
+                            flows.append(RLImage(imgpath, width=wpt, height=hpt))
+                    else:
+                        for line in seg.split("\n"):
+                            if line.strip():
+                                flows.append(Paragraph(xml_escape(line), cstyle))
+                if not flows:
+                    flows.append(Paragraph("", cstyle))
+                return flows
             data = [[Paragraph(xml_escape(h), hstyle) for h in d["headers"]]]
             for row in d["rows"]:
-                data.append([Paragraph(xml_escape(c), cstyle) for c in row])
+                data.append([cell_flowables(c) for c in row])
             if d["widths"]:
                 widths = [usable * w for w in d["widths"]]
             else:
