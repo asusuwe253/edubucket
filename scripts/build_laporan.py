@@ -333,9 +333,40 @@ try:
     ran = rep["ranAt"].replace("T", " ").replace("Z", " UTC")
     p(f"Waktu uji: {ran} | Target: {rep['baseUrl']} | Hasil: {s['pass']}/{s['total']} PASS, {s['fail']} FAIL.",
       bold=True)
-    table(["ID", "Kategori", "Skenario Uji", "Ekspektasi", "Hasil Aktual", "Status"],
-          [[t["id"], t["kategori"], t["skenario"], t["ekspektasi"], t["hasil"], t["status"]] for t in rep["tests"]],
-          widths=[0.08, 0.11, 0.25, 0.22, 0.25, 0.09], font=7.2)
+    SHOTMAP = {
+        "SYS-01": "17-api-health.png",
+        "SYS-02": "01-dashboard-7bucket.png",
+        "SYS-03": "02-bucket-akademik.png",
+        "UPL-01": "04-upload-tombol-berhasil.png",
+        "UPL-02": "04-upload-tombol-berhasil.png",
+        "UPL-03": "04-upload-tombol-berhasil.png",
+        "UPL-04": "04-upload-tombol-berhasil.png",
+        "UPL-05": "04-upload-tombol-berhasil.png",
+        "UPL-06": "04-upload-tombol-berhasil.png",
+        "UPL-07": "04-upload-tombol-berhasil.png",
+        "VAL-01": "07-upload-format-ditolak.png",
+        "VAL-02": "07-upload-format-ditolak.png",
+        "SRC-01": "08-pencarian-transkrip.png",
+        "SRC-02": "08-pencarian-transkrip.png",
+        "SRC-03": "09-pencarian-mahasiswa.png",
+        "SRC-04": "09-pencarian-mahasiswa.png",
+        "SRC-05": "10-filter-format-xlsx.png",
+        "SRC-06": "11-pencarian-nihil.png",
+        "SRC-07": "08-pencarian-transkrip.png",
+        "SRC-08": "02-bucket-akademik.png",
+        "DLD-01": "12-pratinjau-jpg.png",
+        "DEL-01": "13-sampah.png",
+        "STA-01": "01-dashboard-7bucket.png",
+    }
+    rows = []
+    for t in rep["tests"]:
+        hasil = t["hasil"]
+        if t["id"] in SHOTMAP:
+            hasil = hasil + "  [Bukti: " + SHOTMAP[t["id"]] + "]"
+        rows.append([t["id"], t["kategori"], t["skenario"], t["ekspektasi"], hasil, t["status"]])
+    p("Kolom 'Hasil Aktual' memuat hasil pengujian; nama file bukti screenshot merujuk ke Gambar pada bagian 4.3.", size=8.5, )
+    table(["ID", "Kategori", "Skenario Uji", "Ekspektasi", "Hasil Aktual", "Status"], rows,
+          widths=[0.07, 0.10, 0.22, 0.20, 0.32, 0.09], font=7.0)
 except FileNotFoundError:
     p("[test-results.json belum ada — jalankan bun run test:api]", italic=True, )
 
