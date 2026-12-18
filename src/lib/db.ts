@@ -26,7 +26,18 @@ function seed(): DB {
   };
 }
 
-let cache: DB | null = null;
+// Cache dibagikan lewat globalThis: Next.js bisa memuat modul ini lebih dari sekali
+// (halaman vs. API route), dan salinan terpisah membuat daftar file basi.
+const g = globalThis as unknown as { __edubucketDb?: { db: DB | null; mtime: number } };
+const state = (g.__edubucketDb ??= { db: null, mtime: 0 });
+
+function fileMtime(): number {
+  try {
+    return fs.statSync(DB_PATH).mtimeMs;
+  } catch {
+    return 0;
+  }
+}
 
 function migrate(db: DB): DB {
   if (!Array.isArray(db.trash)) db.trash = [];
@@ -37,14 +48,15 @@ function migrate(db: DB): DB {
 }
 
 export function loadDB(): DB {
-  if (cache) return cache;
+  if (state.db && state.mtime === fileMtime()) return state.db;
   try {
-    cache = migrate(JSON.parse(fs.readFileSync(DB_PATH, "utf-8")) as DB);
+    state.db = migrate(JSON.parse(fs.readFileSync(DB_PATH, "utf-8")) as DB);
+    state.mtime = fileMtime();
   } catch {
-    cache = seed();
-    saveDB(cache);
+    state.db = seed();
+    saveDB(state.db);
   }
-  return cache;
+  return state.db;
 }
 
 export function saveDB(db: DB) {
@@ -52,7 +64,8 @@ export function saveDB(db: DB) {
   const tmp = DB_PATH + ".tmp";
   fs.writeFileSync(tmp, JSON.stringify(db, null, 2));
   fs.renameSync(tmp, DB_PATH);
-  cache = db;
+  state.db = db;
+  state.mtime = fileMtime();
 }
 
 export function addFiles(files: FileMeta[]) {
