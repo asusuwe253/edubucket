@@ -136,8 +136,8 @@ table(["Komponen", "Berkas Utama", "Peran"], [
     ["Definisi bucket & folder", "src/lib/buckets.ts, folders.ts", "7 bucket + 28 folder, warna/ikon, kuota 1 GB per bucket, validasi keanggotaan folder"],
     ["Storage engine", "src/lib/storage.ts", "Validasi unggahan, penamaan object UUID, checksum SHA-256, pencarian + ranking, statistik, sampah, pemilihan backend"],
     ["Backend lokal", "src/lib/storage.ts (localBackend)", "Menulis object ke storage/<bucket>/<folder>/<uuid>.<ext> — struktur identik object path Supabase"],
-    ["Backend Supabase", "src/lib/backends/supabase.ts", "REST Storage v1 (put/get/remove) dengan service key; aktif bila STORAGE_BACKEND=supabase"],
-    ["Metadata DB", "src/lib/db.ts", "Penyimpanan JSON atomik (tulis tmp + rename), cache memori, log aktivitas maks 200"],
+    ["Backend Supabase", "src/lib/backends/supabase.ts", "REST Storage v1 (put/get/remove) dengan service key; membuat bucket otomatis bila belum ada; aktif bila STORAGE_BACKEND=supabase"],
+    ["Metadata DB", "src/lib/db.ts", "Penyimpanan JSON atomik (tulis tmp + rename), cache bersama via globalThis dengan reload saat db.json berubah, log aktivitas maks 200"],
     ["API routes", "src/app/api/**/route.ts", "REST: health, buckets, files, upload, download, preview, search, stats, activity, trash, bulk, testing"],
     ["Layout & chrome", "src/app/layout.tsx, AppChrome.tsx", "Shell halaman: header, banner mode lokal, sidebar, area konten, footer"],
     ["Provider global", "src/components/AppProviders.tsx", "State bahasa (id/en), tema terang/gelap, profil, toast, viewer, shortcut"],
@@ -148,7 +148,7 @@ table(["Komponen", "Berkas Utama", "Peran"], [
     ["Profil & Bantuan", "src/app/profil, src/app/bantuan", "Identitas pengunggah, ringkasan aktivitas, panduan penggunaan aplikasi"],
     ["Terjemahan", "src/lib/i18n.ts, i18n-data.ts, activity-i18n.ts", "Helper L(\"teks ID\", \"teks EN\") per komponen dan terjemahan data bucket, folder, serta log aktivitas"],
     ["Panduan & laporan", "scripts/*.py, scripts/*.mjs", "Generator dokumen contoh, uji API, screenshot Playwright, penyusun laporan DOCX + PDF"],
-    ["Deployment", "deploy/*, railway.json, .dockerignore", "Dockerfile multi-stage, docker-compose (+PostgreSQL 18), Nginx, systemd, skema SQL, Railway"],
+    ["Deployment", "deploy/*, railway.json, .dockerignore", "Dockerfile multi-stage, docker-compose (+PostgreSQL 18), Nginx, systemd, skema SQL, Railway (https://adjisaputro-edubucket.up.railway.app)"],
 ], widths=[0.20, 0.31, 0.49], font=8)
 
 h("2.4 Penjelasan Implementasi Setiap Komponen", 2)
@@ -174,12 +174,14 @@ komponen("c. Definisi Bucket dan Folder (src/lib/buckets.ts, src/lib/folders.ts)
 komponen("d. Storage Engine dan Backend (src/lib/storage.ts, src/lib/backends/supabase.ts)",
     "Storage engine memilih backend dari variabel STORAGE_BACKEND. Mode lokal menulis object ke "
     "storage/<bucket>/<folder>/<uuid>.<ext>; mode Supabase memanggil REST Storage v1 dengan object path yang sama. "
-    "Engine menangani validasi ekstensi, ukuran, file kosong, perhitungan SHA-256, pencarian tokenized dengan "
-    "ranking, statistik, soft delete, dan pemulihan file.")
+    "Backend Supabase membuat bucket otomatis bila belum ada lalu mencoba ulang unggahan. Engine menangani "
+    "validasi ekstensi, ukuran, file kosong, perhitungan SHA-256, pencarian tokenized dengan ranking, statistik, "
+    "soft delete, dan pemulihan file.")
 komponen("e. Metadata DB (src/lib/db.ts)",
     "Menyimpan data/db.json berisi files[] dan activity[]. Penulisan bersifat atomik (tulis berkas sementara lalu "
-    "rename) dan memakai cache di memori untuk mempercepat pembacaan. Log aktivitas dibatasi 200 entri terbaru. "
-    "Skema yang setara untuk PostgreSQL 18 tersedia di deploy/supabase-schema.sql.")
+    "rename). Cache disimpan pada globalThis dan dimuat ulang saat db.json berubah (mtime) agar daftar file tidak "
+    "basi antar modul. Log aktivitas dibatasi 200 entri terbaru. Skema yang setara untuk PostgreSQL 18 tersedia "
+    "di deploy/supabase-schema.sql.")
 komponen("f. API Routes REST (src/app/api/**/route.ts)",
     "Next.js Route Handlers melayani endpoint /api/health, /api/buckets, /api/files (daftar, filter, bulk), "
     "/api/files/[id] (metadata, hapus/pulihkan), /api/upload (multipart), /api/search, /api/download/[id] dan "
@@ -222,7 +224,8 @@ komponen("m. Skrip Pengujian dan Laporan (scripts/*)",
 komponen("n. Deployment (deploy/*, railway.json, .dockerignore)",
     "Dockerfile multi-stage memakai oven/bun:1.4.5 untuk build standalone lalu node:20-slim sebagai runtime "
     "(node server.js membaca PORT dan HOSTNAME). railway.json mengarahkan Railway ke Dockerfile tersebut dengan "
-    "healthcheck /api/health. Berkas pendukung lain: nginx.conf, edubucket.service, docker-compose.yml, "
+    "healthcheck /api/health. Aplikasi berjalan di https://adjisaputro-edubucket.up.railway.app dengan backend "
+    "Supabase Storage. Berkas pendukung lain: nginx.conf, edubucket.service, docker-compose.yml, "
     "supabase-schema.sql, dan DEPLOYMENT.md.")
 page_break()
 
