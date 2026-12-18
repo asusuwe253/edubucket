@@ -186,22 +186,24 @@ komponen("f. API Routes REST (src/app/api/**/route.ts)",
 komponen("g. Dashboard (src/app/page.tsx, src/components/DashboardClient.tsx)",
     "Halaman server mengambil ringkasan statistik lalu merender DashboardClient. Isinya: empat kartu statistik "
     "(bucket, file, ukuran, folder), grafik jumlah file per bucket, komposisi format (donat), tren unggah 7 hari, "
-    "perbandingan ukuran per bucket, bucket terbaru disentuh, 7 kartu bucket dengan kuota, unggahan terbaru, dan "
-    "aktivitas terbaru dengan filter.")
+    "perbandingan ukuran per bucket, bucket terbaru disentuh, 7 kartu bucket dengan kuota, unggahan terbaru "
+    "(dapat diklik untuk membuka pratinjau), dan aktivitas terbaru dengan filter.")
 komponen("h. Explorer Bucket (src/components/BucketExplorer.tsx)",
     "Komponen klien utama halaman bucket dan folder. Menampilkan sidebar folder, area drag & drop (highlight saat "
     "file diseret), tombol Unggah File, pemilih folder tujuan, antrean unggah per file, tabel/kartu file, pencarian "
     "dan filter di dalam bucket, pratinjau (gambar dalam modal, PDF di tab baru, XLSX/DOCX dirender di klien), "
-    "unduh, hapus dengan konfirmasi, dan toast hasil.")
+    "unduh, hapus dengan konfirmasi, dan toast hasil. Semua file dapat diklik: klik nama file, baris tabel, atau "
+    "kartu file membuka pratinjau. Enter pada baris yang fokus juga membuka pratinjau.")
 komponen("i. Pencarian Global (src/components/GlobalSearch.tsx, src/app/pencarian/page.tsx)",
     "Halaman /pencarian memuat kotak pencarian dengan debounce, filter bucket, folder, format, dan urutan. Hasil "
     "ditampilkan dengan sorotan kata kunci, lokasi bucket/folder, ukuran, waktu unggah, tombol pratinjau/unduh. "
     "Saat kata kunci kosong, halaman menampilkan daftar dokumen terunggah terbaru; bila tidak ada hasil, tampil pesan "
     "kosong yang jelas.")
 komponen("j. Tempat Sampah (src/app/sampah/page.tsx, src/components/TrashClient.tsx)",
-    "Menampilkan file yang dihapus beserta lokasi asal, ukuran, waktu hapus, dan sisa masa retensi 30 hari. Pengguna "
-    "dapat memulihkan file ke bucket/folder asal atau menghapus permanen. Nama pengunggah \"Anonim\" ditampilkan "
-    "sebagai \"Anonymous\" pada mode bahasa Inggris.")
+    "Menampilkan file yang dihapus dalam daftar kartu vertikal (tanpa tabel dan tanpa gulir horizontal) beserta "
+    "lokasi asal, ukuran, waktu hapus, dan sisa masa retensi 30 hari. Pengguna dapat memulihkan file ke "
+    "bucket/folder asal atau menghapus permanen. Nama pengunggah \"Anonim\" ditampilkan sebagai \"Anonymous\" "
+    "pada mode bahasa Inggris.")
 komponen("k. Profil dan Bantuan (src/app/profil, src/app/bantuan)",
     "Halaman profil menampilkan identitas pengunggah yang tersimpan di localStorage, ringkasan aktivitas, dan opsi "
     "ubah nama. Halaman bantuan berisi panduan singkat penggunaan bucket, unggah, pencarian, dan pemulihan file.")
@@ -272,7 +274,9 @@ h("3.4 Fitur Tambahan", 2)
 bullets([
     "Unduh file dengan verifikasi integritas SHA-256 (header X-Checksum-Sha256) dan unduh beberapa file sekaligus (bulk).",
     "Hapus file ke tempat sampah (retensi 30 hari), pulihkan, atau hapus permanen; menghapus aktivitas pengguna.",
-    "Pratinjau JPG dalam modal, PDF di tab baru, serta pratinjau XLSX dan DOCX langsung di browser.",
+    "Pratinjau JPG dalam modal, PDF di tab baru, serta pratinjau XLSX dan DOCX langsung di browser. Klik nama "
+    "file, baris tabel, atau kartu file di bucket/folder mana pun untuk membuka pratinjau.",
+    "Halaman Sampah memakai kartu vertikal agar tidak perlu gulir ke samping di layar kecil.",
     "Statistik penyimpanan: total file/ukuran, per bucket, per format, kuota 1 GB, tren unggah 7 hari.",
     "Log aktivitas (unggah/hapus/pulihkan/sistem) dengan filter dan halaman profil pengunggah.",
     "Antarmuka dwibahasa Indonesia/Inggris, tema terang/gelap, diagnostik server, dan shortcut keyboard.",
@@ -351,7 +355,7 @@ image("11-pencarian-nihil.png", "Gambar 4.11 — Kata kunci tidak ditemukan: 0 h
 
 p("D. Fitur Tambahan dan Halaman Aplikasi", bold=True)
 image("12-pratinjau-jpg.png", "Gambar 4.12 — Pratinjau JPG (sertifikat) dalam modal")
-image("13-sampah.png", "Gambar 4.13 — Halaman Tempat Sampah: file terhapus dapat dipulihkan atau dihapus permanen")
+image("13-sampah.png", "Gambar 4.13 — Halaman Tempat Sampah: daftar kartu vertikal, file terhapus dapat dipulihkan atau dihapus permanen")
 image("14-profil.png", "Gambar 4.14 — Halaman Profil: identitas pengunggah dan ringkasan aktivitas")
 image("15-bantuan.png", "Gambar 4.15 — Halaman Bantuan: panduan penggunaan aplikasi")
 image("16-dashboard-english.png", "Gambar 4.16 — Tampilan bahasa Inggris (localStorage edubucket-lang = \"en\")")

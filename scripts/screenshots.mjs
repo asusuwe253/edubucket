@@ -159,10 +159,22 @@ async function main() {
   await page.keyboard.press("Escape").catch(() => {});
   await page.click("div.fixed >> button").catch(() => {});
 
-  // 13 — Halaman Sampah (trash)
-  await goto("/sampah");
-  await sleep(500);
-  await shot("13-sampah", true);
+  // 13 — Halaman Sampah (trash): pindahkan satu file uji ke sampah, ambil gambar, lalu pulihkan
+  let trashedId = null;
+  try {
+    const listRes = await fetch(`${BASE}/api/files?bucket=bucket-akademik&q=Uji_Drag_Drop`);
+    const list = await listRes.json();
+    const target = list.files?.find((f) => f.name === "Uji_Drag_Drop.pdf") || list.files?.[0];
+    if (target) {
+      const delRes = await fetch(`${BASE}/api/files/${target.id}`, { method: "DELETE" });
+      if (delRes.ok) trashedId = target.id;
+    }
+    await goto("/sampah");
+    await sleep(500);
+    await shot("13-sampah", true);
+  } finally {
+    if (trashedId) await fetch(`${BASE}/api/trash/${trashedId}`, { method: "POST" });
+  }
 
   // 14 — Halaman Profil
   await goto("/profil");
